@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Run from the project directory:  ./nacgate   or   sudo ./nacgate
+# Does not use a stale /usr/local install; reports go in this folder.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+export NACGATE_HOME="$ROOT"
+export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
+exec python3 -m nacgate "$@"

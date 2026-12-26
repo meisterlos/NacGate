@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>NacGate — {{ report.context.interface }}</title>
+  <style>
+    :root {
+      --navy: #e8eef6;
+      --blue: #7eb6e8;
+      --accent: #e11d2e;
+      --bg: #0a1018;
+      --card: #141c28;
+      --text: #e8eef6;
+      --muted: #8b9bb0;
+      --danger: #ff4d5e;
+      --warn: #f0b429;
+      --ok: #3dd68c;
+      --critical: #ff4d5e;
+      --high: #ff8c42;
+      --medium: #f0b429;
+      --low: #3dd68c;
+      --info: #5bc0de;
+      --line: #243044;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(1100px 420px at 8% -8%, rgba(225, 29, 46, .16), transparent 55%),
+        radial-gradient(900px 380px at 100% 0%, rgba(26, 77, 122, .28), transparent 50%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    header.top {
+      background: linear-gradient(180deg, #101820, #0c1420);
+      color: var(--text);
+      padding: 18px 40px;
+      border-bottom: 3px solid var(--accent);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, .35);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 22px;
+    }
+    .brand-text h1 { margin: 0; font-size: 1.7rem; font-weight: 700; letter-spacing: .3px; color: var(--navy); }
+    .brand-text .product { color: var(--accent); }
+    .brand-text .tagline {
+      margin: 3px 0 0;
+      font-size: .78rem;
+      text-transform: uppercase;
+      letter-spacing: .14em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    header.top p { margin: 6px 0 0; font-size: .88rem; color: var(--muted); }
+    header.top p strong { color: var(--text); }
+    .brand-mark {
+      text-align: center;
+      flex: 0 0 auto;
+      margin-left: auto;
+      background: linear-gradient(180deg, #efe6d8, #d9c4a8);
+      border-radius: 14px;
+      padding: 8px 14px 6px;
+      box-shadow: 0 0 0 1px rgba(225, 29, 46, .35), 0 10px 24px rgba(0, 0, 0, .35);
+    }
+    .brand-logo { height: 92px; width: auto; object-fit: contain; display: block; margin: 0 auto; }
+    .brand-name {
+      margin-top: 6px;
+      font-weight: 800;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: #1a120c;
+      font-size: .92rem;
+    }
+    main { max-width: 1280px; margin: 0 auto; padding: 24px 32px 48px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .stat {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 16px 18px;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, .22);
+    }
+    .stat.risk { border-left-color: var(--danger); }
+    .stat.ok { border-left-color: var(--ok); }
+    .stat .label { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    .stat .value { font-size: 1.55rem; font-weight: 700; margin-top: 4px; color: var(--navy); }
+    .stat .hint { font-size: .78rem; color: var(--muted); margin-top: 4px; }
+    .stat.risk .value { color: var(--danger); }
+    .tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 2px solid var(--line); margin-bottom: 0; }
+    .tabs a {
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+    }
+    .tabs a:hover, .tabs a:focus { color: var(--accent); border-bottom-color: var(--accent); }
+    .card {
+      background: var(--card);
+      border-radius: 0 0 10px 10px;
+      padding: 20px 24px;
+      margin-bottom: 18px;
+      border: 1px solid var(--line);
+      border-top: none;
+    }
+    .card.plain { border-radius: 10px; border-top: 1px solid var(--line); }
+    h2 { margin: 0 0 .85rem; font-size: 1.15rem; color: var(--navy); }
+    .summary { margin: 0; color: #d5deea; }
+    .split { display: grid; grid-template-columns: 280px 1fr; gap: 16px; margin: 18px 0; }
+    .panel {
+      background: var(--card);
+      border-radius: 10px;
+      padding: 20px 22px;
+      border: 1px solid var(--line);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, .22);
+    }
+    .legend { list-style: none; margin: .4rem 0 0; padding: 0; font-size: .85rem; }
+    .legend li { display: flex; justify-content: space-between; padding: .28rem 0; border-bottom: 1px solid var(--line); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: .45rem; }
+    .c-c { background: var(--critical); } .c-h { background: var(--high); }
+    .c-m { background: var(--medium); } .c-l { background: var(--low); } .c-i { background: var(--info); }
+    .donut { width: 148px; height: 148px; margin: 0 auto .4rem; transform: rotate(-90deg); }
+    .donut circle { fill: none; stroke-width: 3.2; }
+    .chips { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0 0; }
+    .chip {
+      background: #1c2940; color: #b9d4ff; border: 1px solid #2d4163;
+      padding: .18rem .5rem; border-radius: 999px; font-size: .75rem; font-weight: 600;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { background: #1a2434; font-weight: 600; color: var(--muted); }
+    .st { font-weight: 650; font-size: .75rem; text-transform: uppercase; }
+    .st-success { color: var(--ok); } .st-skipped { color: var(--muted); } .st-error { color: var(--danger); }
+    .finding {
+      border: 1px solid var(--line);
+      border-left-width: 4px;
+      border-radius: 10px;
+      padding: .95rem 1.05rem;
+      margin-bottom: .7rem;
+      background: #182235;
+    }
+    .finding.critical { border-left-color: var(--critical); background: rgba(255, 77, 94, .08); }
+    .finding.high { border-left-color: var(--high); }
+    .finding.medium { border-left-color: var(--medium); }
+    .finding.low { border-left-color: var(--low); }
+    .finding.info { border-left-color: var(--info); }
+    .finding h3 { margin: 0 0 .35rem; font-size: 1rem; color: var(--navy); }
+    .finding p { margin: .2rem 0; color: #c9d6e8; }
+    .sev {
+      display: inline-block; padding: .12rem .5rem; border-radius: 999px;
+      font-size: .68rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; margin-right: .4rem;
+    }
+    .sev-critical { background: rgba(255, 77, 94, .22); color: var(--critical); }
+    .sev-high { background: rgba(255, 140, 66, .22); color: var(--high); }
+    .sev-medium { background: rgba(240, 180, 41, .2); color: var(--medium); }
+    .sev-low { background: rgba(61, 214, 140, .2); color: var(--low); }
+    .sev-info { background: rgba(91, 192, 222, .18); color: var(--info); }
+    .mod { color: var(--blue); font-size: .78rem; font-weight: 600; }
+    .kv { font-size: .85rem; color: var(--muted); }
+    .kv b { color: #dce7f5; font-weight: 600; }
+    ol.hard { margin: 0; padding-left: 1.15rem; }
+    ol.hard li { margin: .45rem 0; color: #d5deea; }
+    footer { text-align: center; padding: 24px; color: var(--muted); font-size: 12px; }
+    @media (max-width: 860px) {
+      header.top { flex-direction: column; align-items: flex-start; padding: 16px 20px; }
+      .brand-mark { margin-left: 0; }
+      .split { grid-template-columns: 1fr; }
+      main { padding: 16px 16px 40px; }
+    }
+    @media print {
+      .tabs { display: none; }
+      .finding { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="brand-text">
+      <h1><span class="product">NacGate</span> — NAC Assessment Report</h1>
+      <p class="tagline">Ethernet NAC detection · bypass analysis · hardening</p>
+      <p>
+        Interface: <strong>{{ report.context.interface }}</strong> ·
+        Host: <strong>{{ report.context.hostname }}</strong> ·
+        MAC: <strong>{{ report.context.mac_address or "—" }}</strong> ·
+        {{ "UP" if report.context.link_up else "DOWN" }} ·
+        Profile: <strong>{{ profile }}</strong> ·
+        {{ report.finished_at.strftime("%Y-%m-%d %H:%M UTC") }}
+      </p>
+    </div>
+    {% if logo_uri %}
+    <div class="brand-mark">
+      <img class="brand-logo" src="{{ logo_uri }}" alt="NacGate logo"/>
+      <div class="brand-name">NacGate</div>
+    </div>
+    {% endif %}
+  </header>
+
+  <main>
+    <div class="grid">
+      <div class="stat risk">
+        <div class="label">Risk</div>
+        <div class="value">{{ report.risk_score }}/100</div>
+        <div class="hint">{{ report.risk_label }}</div>
+      </div>
+      <div class="stat">
+        <div class="label">Maturity</div>
+        <div class="value">{{ report.maturity_level }}/4</div>
+        <div class="hint">{{ report.maturity_name }}</div>
+      </div>
+      <div class="stat {{ 'ok' if report.nac_detected else 'risk' }}">
+        <div class="label">NAC</div>
+        <div class="value">{{ "Present" if report.nac_detected else "Weak" }}</div>
+        <div class="hint">{{ report.nac_indicators | join(" · ") if report.nac_indicators else "no indicator" }}</div>
+      </div>
+      <div class="stat">
+        <div class="label">802.1X / EAP</div>
+        <div class="value">{% if report.context.metadata.get("802.1x_active") == True %}Active{% elif report.context.metadata.get("802.1x_active") == False %}None{% else %}—{% endif %}</div>
+        <div class="hint">{{ eap_methods | join(", ") if eap_methods else "no EAP" }}</div>
+      </div>
+      <div class="stat">
+        <div class="label">Priority findings</div>
+        <div class="value">{{ actionable | length }}</div>
+        <div class="hint">critical / high / medium</div>
+      </div>
+      <div class="stat">
+        <div class="label">Gateway</div>
+        <div class="value" style="font-size:1.1rem;">{{ gateway or "—" }}</div>
+        <div class="hint">{% if report.context.metadata.get("gateway_open") %}{{ report.context.metadata.get("gateway_open") | join(", ") }}{% else %}{{ duration }} s · {{ capture_count }} packets{% endif %}</div>
+      </div>
+    </div>
+
+    <nav class="tabs">
+      <a href="#summary">Summary</a>
+      <a href="#maturity">Maturity</a>
+      <a href="#modules">Modules</a>
+      <a href="#findings">Findings</a>
+      <a href="#hardening">Hardening</a>
+    </nav>
+
+    <section id="summary" class="split">
+      <div class="panel">
+        <h2>Finding distribution</h2>
+        <svg class="donut" viewBox="0 0 36 36" aria-hidden="true">
+          <circle cx="18" cy="18" r="15.915" stroke="#243044"></circle>
+          <circle cx="18" cy="18" r="15.915" stroke="var(--critical)"
+            stroke-dasharray="{{ donut.len.critical }} {{ 100 - donut.len.critical }}"
+            stroke-dashoffset="{{ -donut.off.critical }}"></circle>
+          <circle cx="18" cy="18" r="15.915" stroke="var(--high)"
+            stroke-dasharray="{{ donut.len.high }} {{ 100 - donut.len.high }}"
+            stroke-dashoffset="{{ -donut.off.high }}"></circle>
+          <circle cx="18" cy="18" r="15.915" stroke="var(--medium)"
+            stroke-dasharray="{{ donut.len.medium }} {{ 100 - donut.len.medium }}"
+            stroke-dashoffset="{{ -donut.off.medium }}"></circle>
+          <circle cx="18" cy="18" r="15.915" stroke="var(--low)"
+            stroke-dasharray="{{ donut.len.low }} {{ 100 - donut.len.low }}"
+            stroke-dashoffset="{{ -donut.off.low }}"></circle>
+          <circle cx="18" cy="18" r="15.915" stroke="var(--info)"
+            stroke-dasharray="{{ donut.len.info }} {{ 100 - donut.len.info }}"
+            stroke-dashoffset="{{ -donut.off.info }}"></circle>
+        </svg>
+        <ul class="legend">
+          <li><span><span class="dot c-c"></span>Critical</span><span>{{ severity_counts.critical }}</span></li>
+          <li><span><span class="dot c-h"></span>High</span><span>{{ severity_counts.high }}</span></li>
+          <li><span><span class="dot c-m"></span>Medium</span><span>{{ severity_counts.medium }}</span></li>
+          <li><span><span class="dot c-l"></span>Low</span><span>{{ severity_counts.low }}</span></li>
+          <li><span><span class="dot c-i"></span>Info</span><span>{{ severity_counts.info }}</span></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h2>Executive summary</h2>
+        <p class="summary">{{ report.executive_summary }}</p>
+        {% if vendor_hits %}
+        <p class="kv" style="margin-top:1rem;"><b>NAC fingerprint:</b>
+          {% for h in vendor_hits %}{{ h.name }} ({{ h.confidence }}){% if not loop.last %}, {% endif %}{% endfor %}
+        </p>
+        {% elif vendors %}
+        <p class="kv" style="margin-top:1rem;"><b>Vendor hints:</b> {{ vendors | join(", ") }}</p>
+        {% endif %}
+        {% if ipv6 %}<p class="kv"><b>IPv6:</b> {{ ipv6 | join(", ") }}</p>{% endif %}
+        {% if vlans %}<p class="kv"><b>VLAN IDs seen:</b> {{ vlans | join(", ") }}</p>{% endif %}
+        {% if report.nac_indicators %}
+        <div class="chips">
+          {% for ind in report.nac_indicators %}<span class="chip">{{ ind }}</span>{% endfor %}
+        </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section id="maturity" class="card plain">
+      <h2>NAC maturity model</h2>
+      <p class="summary"><b>{{ report.maturity_level }}/4 — {{ report.maturity_name }}</b></p>
+      {% if report.maturity_notes %}
+      <ul>
+        {% for n in report.maturity_notes %}<li>{{ n }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+      <p class="kv">0 Closed · 1 Portal · 2 Weak 802.1X/MAB · 3 Enterprise EAP-TLS/TEAP · 4 Mature</p>
+    </section>
+
+    <section id="modules" class="card">
+      <h2>Scan modules</h2>
+      <table>
+        <thead><tr><th>Module</th><th>Status</th><th>Duration</th><th>Findings</th></tr></thead>
+        <tbody>
+          {% for mr in report.module_results %}
+          <tr>
+            <td>{{ mr.module_name }}</td>
+            <td class="st st-{{ mr.status }}">{{ mr.status }}</td>
+            <td>{{ mr.duration_ms }} ms</td>
+            <td>{{ mr.findings | length }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section id="findings">
+      <h2 style="margin: 4px 0 12px; color: var(--navy);">Findings and recommendations</h2>
+      {% for f in findings %}
+      <article class="finding {{ f.severity.value }}">
+        <div>
+          <span class="sev sev-{{ f.severity.value }}">{{ f.severity.value }}</span>
+          <span class="mod">{{ f.module }}</span>
+        </div>
+        <h3>{{ f.title }}</h3>
+        <p>{{ f.description }}</p>
+        {% if f.evidence %}<p class="kv"><b>Evidence:</b> {{ f.evidence }}</p>{% endif %}
+        {% if f.recommendation %}<p class="kv"><b>Recommendation:</b> {{ f.recommendation }}</p>{% endif %}
+        {% if f.mitre or f.cis or f.nist %}
+        <p class="kv">
+          {% if f.mitre %}<b>MITRE:</b> {{ f.mitre | join(", ") }} {% endif %}
+          {% if f.cis %}<b>CIS:</b> {{ f.cis | join(", ") }} {% endif %}
+          {% if f.nist %}<b>NIST:</b> {{ f.nist | join(", ") }}{% endif %}
+        </p>
+        {% endif %}
+      </article>
+      {% endfor %}
+    </section>
+
+    <section id="hardening" class="card plain" style="margin-top: 8px;">
+      <h2>Hardening roadmap</h2>
+      <ol class="hard">
+        {% for item in report.hardening %}<li>{{ item }}</li>{% endfor %}
+      </ol>
+    </section>
+  </main>
+  <footer>NacGate v{{ version }} · Kali Linux · Authorized security assessment · Confidential</footer>
+</body>
+</html>

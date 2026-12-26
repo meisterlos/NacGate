@@ -1,0 +1,27 @@
+# Product binary — published on GitHub Releases, not in git
+nacgate-linux-x64
+build/
+dist/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Scan output (HTML/JSON/pcap written at runtime)
+report/
+NACGate_reports/
+nacgate_history.jsonl
+*.pcap
+
+# Local leftovers, not part of the product
+test_report.html
+
+# Editor / agent
+.idea/
+.vscode/
+.cursor/
+.claude/
