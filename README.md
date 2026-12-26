@@ -146,7 +146,7 @@ Reports still land under `report/` unless `-o` is set. Environment `NACGATE_HOME
 ## Build from source (Kali)
 
 ```bash
-git clone https://github.com/<OWNER>/NacGate.git
+git clone https://github.com/meisterlos/NacGate.git
 cd NacGate
 chmod +x nacgate build_linux.sh install.sh
 
